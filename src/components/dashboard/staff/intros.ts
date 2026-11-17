@@ -145,6 +145,18 @@ export const STAFF_INTROS = {
     tutorialId: "staff.settings",
     terms: ["stage", "sla", "emailQueue"],
   },
+  activity: {
+    title: "Activity",
+    what: "Every change made in ILP, newest first: who made it, what they changed, on which screen, when, and from which device. Staff see every member. CSMs see their own book. Admins also see sign-ins, finance, settings, privacy and the IP address.",
+    how: [
+      "Search by name, email, action or screen, or filter by what changed, who made it, the portal and the dates.",
+      "Open the member's name to see their page.",
+      "A change made by staff inside a member's or lawyer's portal is marked \"as ILP staff\".",
+    ],
+    why: "When a member asks what happened on their file, or a figure looks wrong, the answer is here with a name and a time.",
+    tutorialId: "staff.reports",
+    terms: ["auditLog"],
+  },
   privacy: {
     title: "Privacy requests",
     what: "Requests from members to see, correct, object to or delete the personal data ILP keeps about them, each with the date ILP must answer by.",

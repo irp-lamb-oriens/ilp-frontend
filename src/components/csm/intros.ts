@@ -124,6 +124,17 @@ export const CSM_INTROS = {
     tutorialId: "csm.today",
     terms: ["playbook"],
   },
+  activity: {
+    title: "Activity",
+    what: "Every change on your members' files, and every change you made yourself, newest first: who made it, what they changed, on which screen, when, and from which device.",
+    how: [
+      "Search by name or action, or filter by what changed, who made it and the dates.",
+      "Open a member's name to go to their page in your book.",
+    ],
+    why: "Before you call a member, you can see what the lawyer, the team and the member did since your last contact.",
+    tutorialId: "csm.today",
+    terms: ["book"],
+  },
   kpis: {
     title: "My KPIs",
     what: "How your book is doing: time to first contact, first contacts within one business day, follow-ups after a handoff on time, retention after 90 days, readiness after 7 days and tasks closed on time.",

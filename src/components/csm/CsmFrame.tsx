@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import PortalLogin from "@/components/auth/PortalLogin";
 import { LEGAL_MENU_LINKS, RoleShell, type NavItem } from "@/components/shell";
 import {
+  IconNavActivity,
   IconNavCalendar,
   IconNavChart,
   IconNavList,
@@ -54,6 +55,7 @@ export function csmNav(): NavItem[] {
     { href: "/csm/messages", label: "Messages", icon: <IconChat /> },
     { href: "/csm/playbooks", label: "Playbooks", icon: <IconNavTag /> },
     { href: "/csm/kpis", label: "My KPIs", icon: <IconNavChart /> },
+    { href: "/csm/activity", label: "Activity", icon: <IconNavActivity /> },
   ];
 }
 

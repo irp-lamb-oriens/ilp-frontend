@@ -6,6 +6,7 @@ import PortalLogin from "@/components/auth/PortalLogin";
 import { RoleShell } from "@/components/shell";
 import type { NavItem } from "@/components/shell";
 import {
+  IconNavActivity,
   IconNavBoard,
   IconNavBriefcase,
   IconNavChart,
@@ -62,6 +63,7 @@ export function staffNav(role: StaffRole): NavItem[] {
     { href: "/dashboard/finance", label: "Finance", icon: <IconNavMoney />, admin: true },
     { href: "/dashboard/reports", label: "Reports", icon: <IconNavChart /> },
     { href: "/dashboard/journeys", label: "Journeys", icon: <IconNavFunnel /> },
+    { href: "/dashboard/activity", label: "Activity", icon: <IconNavActivity /> },
     { href: "/dashboard/settings", label: "Settings", icon: <IconNavSliders />, admin: true },
     { href: "/dashboard/privacy", label: "Privacy", icon: <IconNavShield />, admin: true },
   ];

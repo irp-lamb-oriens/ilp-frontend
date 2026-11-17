@@ -122,3 +122,12 @@ export const IconNavLink = (p: IconProps) => (
     <path d="M9.25 6.75a2.75 2.75 0 0 0-3.9 0l-2 2a2.75 2.75 0 0 0 3.9 3.9l.75-.75" />
   </Svg>
 );
+
+/** ACTIVITY: who did what, when: a list with a time mark. */
+export const IconNavActivity = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 3.5h6M2.5 8h4M2.5 12.5h4" />
+    <circle cx="11.25" cy="10.25" r="3" />
+    <path d="M11.25 8.75v1.5l1 .75" />
+  </Svg>
+);

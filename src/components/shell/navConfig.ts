@@ -7,6 +7,7 @@ import {
   IconNavChart,
   IconNavFunnel,
   IconNavList,
+  IconNavActivity,
   IconNavMoney,
   IconNavPeople,
   IconNavSliders,
@@ -38,6 +39,7 @@ export const DEFAULT_NAV: Record<ShellRole, NavItem[]> = {
     { href: "/lawyer/feedback", label: "Feedback", icon: createElement(IconChat) },
     { href: "/lawyer/availability", label: "Availability", icon: createElement(IconNavCalendar) },
     { href: "/lawyer/profile", label: "Profile", icon: createElement(IconPerson) },
+    { href: "/lawyer/activity", label: "Activity", icon: createElement(IconNavActivity) },
   ],
   // The live staff nav is staffNav() in components/dashboard/staff/StaffSession.tsx (same icons).
   staff: [

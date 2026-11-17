@@ -12,7 +12,7 @@ import s from "./LawyerIntro.module.scss";
  * (PageIntro `storageKey`). Today has a second version for lawyers whose
  * application is still in review.
  */
-export type LawyerScreen = "today" | "board" | "clients" | "call" | "finance" | "availability" | "profile" | "work" | "feedback";
+export type LawyerScreen = "today" | "board" | "clients" | "call" | "finance" | "availability" | "profile" | "work" | "feedback" | "activity";
 
 interface IntroCopy {
   title: string;
@@ -126,6 +126,15 @@ export const LAWYER_INTROS: Record<LawyerScreen | "todayReview", IntroCopy> = {
       "The ILP team introduces you to the member, and you scope the quote on their Quotes tab.",
     ],
     why: "Members get a lawyer who fits their matter quickly, and you get paid work in your own practice areas. We also email you each new offer.",
+  },
+  activity: {
+    title: "Activity",
+    what: "What happened on your clients' files and calls, and the changes you made yourself, newest first: who, what, on which screen, when and from which device.",
+    how: [
+      "Search or filter by what changed, who made it and the dates.",
+      "Changes made by the ILP team inside your portal are marked \"as ILP staff\".",
+    ],
+    why: "You can check what changed on a client's file before a call without asking the team. ILP's internal notes and commercial follow-up are not shown here.",
   },
   feedback: {
     title: "What members say about your calls",

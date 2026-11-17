@@ -538,6 +538,11 @@ export function createApiClient(role: ApiRole): ApiClient {
     }
     const encoded = encodeBody(body, headers);
     if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    // ACTIVITY: the screen a change comes from (path only, never the query string), for the activity log.
+    const method = String(init.method ?? "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD" && typeof window !== "undefined" && !headers.has("X-ILP-Page")) {
+      headers.set("X-ILP-Page", window.location.pathname.slice(0, 160));
+    }
 
     const res = await fetch(`${API_URL}${withQuery(path, query)}`, {
       ...init,

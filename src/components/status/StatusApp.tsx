@@ -20,7 +20,11 @@ import s from "./StatusApp.module.scss";
 const MATTER_KEY = "ilp_status_matter";
 
 export /** User menu: the member's data rights page, then the legal pages (the public legal footer is not shown inside the shell). */
-const MEMBER_MENU_LINKS: MenuLink[] = [{ href: "/status/privacy", label: "Your data and privacy" }, ...LEGAL_MENU_LINKS];
+const MEMBER_MENU_LINKS: MenuLink[] = [
+  { href: "/status/activity", label: "Activity on your account" },
+  { href: "/status/privacy", label: "Your data and privacy" },
+  ...LEGAL_MENU_LINKS,
+];
 
 const CLIENT_NAV: NavItem[] = [
   { href: "/status", label: "Overview", icon: <IconHome />, match: "exact" },
