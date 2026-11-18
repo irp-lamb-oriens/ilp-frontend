@@ -5,6 +5,14 @@
   margin-bottom: $space-2;
 }
 
+// Says the scene above is a mock-up, not the viewer's data.
+.note {
+  margin: 0 0 $space-2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: $color-muted;
+}
+
 .body {
   max-width: 65ch;
   margin: 0;

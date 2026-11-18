@@ -14,6 +14,7 @@ import { AsOf } from "../staff/AsOf";
 import { useStaff } from "../staff/StaffSession";
 import { dueLabel, pct, shortDate, TASK_TYPE_LABEL, TASK_TYPE_TONE, usd } from "../staff/format";
 import { isLawyerTask, lawyerTaskLabel, type AttentionItem, type QueueTask, type StaffSummary } from "../staff/types";
+import { queueLine } from "./queueLine";
 import { TaskDrawer } from "./TaskDrawer";
 import { QueueSkeleton, RailSkeleton, TodayKpisSkeleton } from "./TodaySkeleton";
 import s from "./today.module.scss";
@@ -97,11 +98,7 @@ export default function TodayView() {
         title="Today"
         sub={
           queueReady && openCount !== null ? (
-            openCount === 0 ? (
-              "Your queue is clear."
-            ) : (
-              `${openCount} open task${openCount === 1 ? "" : "s"}${overdue ? `, ${overdue} overdue` : ""}.`
-            )
+            queueLine({ scope, open: openCount, overdue, teamOverdue: k?.overdueTasks.total ?? null })
           ) : (
             <Skeleton shape="line" size="sm" width="25" />
           )

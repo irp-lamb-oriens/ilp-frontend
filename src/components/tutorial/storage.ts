@@ -155,3 +155,43 @@ export function createTutorialStore(
     },
   };
 }
+
+/**
+ * At most one tutorial opens by itself per portal in one browser session.
+ * Every screen has its own tutorial, so without this a new team member (or a
+ * tester) met a modal on every page they opened (QA, 15 Nov). The other
+ * tutorials wait for a later session or the "Watch how it works" button.
+ * Kept in sessionStorage; a blocked storage falls back to this page's memory.
+ */
+export const AUTO_SESSION_KEY = "ilp_tutorials_auto";
+
+export interface AutoSession {
+  /** A tutorial already opened by itself for this portal in this session. */
+  started(role: string): boolean;
+  note(role: string): void;
+}
+
+export function createAutoSession(storage: StorageLike | null, key = AUTO_SESSION_KEY): AutoSession {
+  const memory = new Set<string>();
+  function read(): Set<string> {
+    try {
+      const raw = storage ? storage.getItem(key) : null;
+      const list: unknown = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(list)) for (const r of list) if (typeof r === "string") memory.add(r);
+    } catch {
+      // blocked or corrupt: the in-memory copy still holds for this page
+    }
+    return memory;
+  }
+  return {
+    started: (role) => read().has(role),
+    note(role) {
+      read().add(role);
+      try {
+        storage?.setItem(key, JSON.stringify([...memory]));
+      } catch {
+        // keep the in-memory copy
+      }
+    },
+  };
+}

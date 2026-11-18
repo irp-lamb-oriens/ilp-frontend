@@ -105,7 +105,7 @@ function StageConfig() {
   return (
     <div className={s.stack}>
       <TabNote>
-        Each matter moves through these stages in order. The staff label is the name the team sees. SLA days is the time limit for the stage: after it, the matter is flagged on Pipeline and under Needs attention on Today.
+        Each matter moves through these stages in order. The staff label is the name the team sees. SLA days is the time limit for the stage: after it, the matter is flagged on Pipeline and under Needs attention on Today. Leave SLA days empty for a stage with no time limit, such as Intake and Closed.
       </TabNote>
       {error && <ErrorText>{error}</ErrorText>}
       {saved && (
@@ -131,6 +131,7 @@ function StageConfig() {
               min={0}
               inputMode="numeric"
               value={st.slaDays ?? ""}
+              placeholder="No limit"
               onChange={(e) => edit(st.id, { slaDays: e.target.value === "" ? null : Number(e.target.value) })}
             />
             <Button variant="secondary" size="sm" busy={busy === st.id} onClick={() => save(st)}>

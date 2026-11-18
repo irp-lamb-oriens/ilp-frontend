@@ -147,9 +147,16 @@ export function TutorialProvider({ tutorials, load, loadPublic, sync = noopTutor
       setSpot(null);
       setListRole(null);
       setActive({ tutorial: t, step: Math.max(0, Math.min(t.steps.length - 1, want)), auto: !!opts.auto });
+      // An automatic opening counts as shown the moment it opens. Recording it
+      // only on close meant a reload or a typed URL while it was open left no
+      // trace, and it opened again on every page load (QA, 15 Nov).
+      if (opts.auto) {
+        store().markSkipped(t.id, t.version);
+        addSessionSkip(t.id);
+      }
       return true;
     },
-    [loadTutorial],
+    [loadTutorial, store],
   );
 
   const startScene = useCallback<TutorialApi["startScene"]>((scene, title, body = "") => {
@@ -177,10 +184,7 @@ export function TutorialProvider({ tutorials, load, loadPublic, sync = noopTutor
         const { id, version } = a.tutorial;
         if (dontShow) store().markDismissed(id, version);
         else if (reason === "done") store().markDone(id, version);
-        else if (a.auto) {
-          store().markSkipped(id, version);
-          addSessionSkip(id);
-        }
+        // An early close of an automatic opening was already recorded in start().
         return null;
       });
       setSpot(null);

@@ -7,7 +7,7 @@ import { LEGAL_MENU_LINKS, RoleShell } from "@/components/shell";
 import { providerApi } from "@/lib/provider";
 import { NotificationCenter } from "@/components/shell/NotificationCenter";
 import { bellSource } from "@/lib/notifications";
-import { SkeletonRegion, useSkeleton, ErrorNotice, Notice } from "@/components/ui";
+import { EmptyState, SkeletonRegion, useSkeleton, ErrorNotice, Notice } from "@/components/ui";
 import { APPLIED_EMAIL_KEY } from "@/components/lawyers/applyModel";
 import { checkSession } from "@/lib/api";
 import { lawyerApi, type LawyerMe, USING_MOCKS } from "./lawyerApi";
@@ -148,6 +148,24 @@ export default function LawyerGate({ children }: { children: ReactNode }) {
           }}
         />
       </main>
+    );
+  }
+
+  // Signed in with no lawyer profile behind the session (staff looking at the
+  // portal, or a test address): say so once instead of letting every page ask
+  // for calls and members that cannot exist. The server answers those requests
+  // 403 no_lawyer_profile (server helper/auth/lawyerProfile.ts).
+  if (!USING_MOCKS && !state.me.providerId) {
+    return shell(
+      state.me,
+      <EmptyState
+        title="This sign-in has no lawyer profile"
+        body={
+          <>
+            You are signed in as {state.me.email}, but ILP has no lawyer profile for this email, so there are no calls, members or fees to show. If you are a partner lawyer, write to your ILP contact and ask them to check the email on your profile.
+          </>
+        }
+      />,
     );
   }
 

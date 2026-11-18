@@ -125,6 +125,8 @@ export function TutorialModal({ active, hidden = false, onNext, onBack, onClose,
       }
     >
       <ScenePlayer key={`${tutorial.id}:${st.id}`} scene={st.scene} className={s.scene} keys newTerms={newTerms[step]} step={{ index: step, count: steps.length }} />
+      {/* The scene is a mock-up: testers read its people and figures as real records (QA, 15 Nov). */}
+      {!active.adhoc && <p className={s.note}>Example screen. The people and figures in it are made up, not your records.</p>}
       {st.body && <p className={s.body}>{st.body}</p>}
       {description && <p className={s.sr}>{description}</p>}
       <p className={s.sr} aria-live="polite" aria-atomic="true">
