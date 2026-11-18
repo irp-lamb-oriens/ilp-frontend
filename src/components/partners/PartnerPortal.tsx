@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState, type FormEvent } from "reac
 import PortalLogin from "@/components/auth/PortalLogin";
 import { Button, Checkbox, DataTable, Select, StatTile, StatusPill, TextInput, Toast } from "@/components/ui";
 import { ApiError } from "@/lib/api";
+import { LOGIN_LANGS, LOGIN_STRINGS, PARTNER_LANG_KEY, PARTNER_LOGIN, pickLoginLang } from "@/components/auth/loginStrings";
 import { BRAND_LABEL, money, monthShort, partnerApi, PAYOUT_METHODS, type PayoutMethod, refPartner, type Statement } from "@/lib/referral";
 import s from "./partners.module.scss";
 
@@ -57,6 +58,9 @@ const T = {
     language: "Language",
     optional: "Optional",
     noData: "Nothing yet this year.",
+    retry: "Retry",
+    noReach: "Could not reach ILP. Try again.",
+    noSave: "Could not save. Try again.",
   },
   es: {
     loading: "Cargando su portal",
@@ -104,6 +108,9 @@ const T = {
     language: "Idioma",
     optional: "Opcional",
     noData: "Nada todavía este año.",
+    retry: "Reintentar",
+    noReach: "No pudimos conectar con ILP. Intente de nuevo.",
+    noSave: "No se pudo guardar. Intente de nuevo.",
   },
 };
 
@@ -147,11 +154,35 @@ export default function PartnerPortal() {
   const [links, setLinks] = useState<Links>([]);
   const [year, setYear] = useState<number | undefined>(undefined);
   const [lang, setLang] = useState<Lang>("es");
+  // The sign-in language is read in the browser (saved choice, then the browser's language),
+  // so nothing is shown until then: no flash of the other language.
+  const [langReady, setLangReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pay, setPay] = useState<Record<string, string>>({ method: "wire" });
   const t = T[lang];
+
+  useEffect(() => {
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(PARTNER_LANG_KEY);
+    } catch {
+      stored = null;
+    }
+    setLang(pickLoginLang(stored, typeof navigator === "undefined" ? [] : navigator.languages ?? [navigator.language]));
+    setLangReady(true);
+  }, []);
+
+  /** The switch on the sign-in screen: this browser only (the account's own language applies after sign-in). */
+  function chooseLoginLang(next: Lang) {
+    setLang(next);
+    try {
+      window.localStorage.setItem(PARTNER_LANG_KEY, next);
+    } catch {
+      // storage blocked: the choice still holds for this page
+    }
+  }
 
   const load = useCallback(async (y?: number) => {
     if (!partnerApi.hasSession()) {
@@ -167,7 +198,7 @@ export default function PartnerPortal() {
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setState("login");
       else {
-        setError(e instanceof ApiError ? e.message : "Could not reach ILP. Try again.");
+        setError(null);
         setState("error");
       }
     }
@@ -187,7 +218,7 @@ export default function PartnerPortal() {
       setPay({ method: pay.method });
       await load(year);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save. Try again.");
+      setError(err instanceof ApiError ? err.message : t.noSave);
     } finally {
       setBusy(false);
     }
@@ -199,14 +230,32 @@ export default function PartnerPortal() {
       if (body.language) setLang(body.language);
       await load(year);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save. Try again.");
+      setError(err instanceof ApiError ? err.message : t.noSave);
     }
   }
 
+  if (!langReady) return <main className={s.page} aria-busy="true" />;
+
   if (state === "login") {
+    const copy = PARTNER_LOGIN[lang];
     return (
       <PortalLogin
+        // A new form per language: its notices and errors are sentences already written in one language.
+        key={lang}
         role="partner"
+        title={copy.title}
+        sub={copy.sub}
+        strings={LOGIN_STRINGS[lang]}
+        lang={lang}
+        lead={
+          <div className={s.langSwitch} role="group" aria-label={copy.switchLabel}>
+            {LOGIN_LANGS.map((l) => (
+              <button key={l.value} type="button" lang={l.value} className={s.langBtn} aria-pressed={lang === l.value} onClick={() => chooseLoginLang(l.value)}>
+                {l.label}
+              </button>
+            ))}
+          </div>
+        }
         onSuccess={() => {
           setState("loading");
           load(year);
@@ -217,9 +266,9 @@ export default function PartnerPortal() {
 
   if (state !== "ready" || !st) {
     return (
-      <main className={s.page}>
-        <p className={state === "error" ? s.error : s.muted} role="status">{state === "error" ? error : t.loading}</p>
-        {state === "error" && <Button onClick={() => load(year)}>Retry</Button>}
+      <main className={s.page} lang={lang}>
+        <p className={state === "error" ? s.error : s.muted} role="status">{state === "error" ? t.noReach : t.loading}</p>
+        {state === "error" && <Button onClick={() => load(year)}>{t.retry}</Button>}
       </main>
     );
   }
@@ -232,7 +281,7 @@ export default function PartnerPortal() {
   );
 
   return (
-    <main className={s.page}>
+    <main className={s.page} lang={lang}>
       <header className={s.head}>
         <div>
           <p className={s.eyebrow}>{t.title}</p>

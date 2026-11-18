@@ -7,6 +7,7 @@ import { emailToProjectId } from "@/lib/status";
 import AuthButton from "./AuthButton";
 import AuthField from "./AuthField";
 import AuthShell from "./AuthShell";
+import { LOGIN_EN, type LoginStrings } from "./loginStrings";
 import styles from "./authShell.module.scss";
 
 /** Seconds before another code can be requested (server: OTP_RESEND_COOLDOWN_MS). */
@@ -25,7 +26,8 @@ const COPY: Record<PortalRole, { title: string; sub: string }> = {
   lawyer: { title: "Lawyer sign in", sub: "Enter the email ILP has on file for you to receive a sign-in code." },
   client: { title: "Sign in to ILP", sub: "Enter your email to receive a secure sign-in code." },
   csm: { title: "Customer success sign in", sub: "Enter your ILP work email to receive a sign-in code." },
-  partner: { title: "Partner portal", sub: "Ingrese su correo de socio y le enviamos un código. Enter your partner email to receive a sign-in code." },
+  // /partners passes its own title and intro in the language chosen there (loginStrings.ts PARTNER_LOGIN).
+  partner: { title: "Partner portal", sub: "Enter your partner email and we will send you a sign-in code." },
 };
 
 export interface PortalLoginResult {
@@ -50,6 +52,10 @@ export interface PortalLoginProps {
   lead?: ReactNode;
   /** DEADLINES: "code" opens on the code step for initialEmail (the code was already sent, e.g. by the free check). */
   initialStep?: Step;
+  /** Every label, notice and error of the form. Default English (loginStrings.ts). */
+  strings?: LoginStrings;
+  /** BCP 47 tag of `strings`, set on the page so screen readers pronounce it right. */
+  lang?: string;
 }
 
 export type Step = "email" | "code";
@@ -59,28 +65,24 @@ function isCodeLockout(err: ApiError): boolean {
   return err.status === 429 && /attempts/i.test(err.message ?? "");
 }
 
-function describe(err: unknown, step: Step): string {
+function describe(err: unknown, step: Step, t: LoginStrings): string {
   if (err instanceof ApiError) {
     if (err.status === 429) {
-      if (step === "email") return "Please wait a moment before requesting another code.";
+      if (step === "email") return t.waitBeforeAnother;
       // A 429 is either the code's own 5-try cap or the API's per-minute
       // limit. Only the first means the code is gone (2026-11-10: a single try
       // was shown as "Too many attempts" after page beacons used up the limit).
-      return isCodeLockout(err)
-        ? "Too many attempts. Request a new code to try again."
-        : "Too many requests from your connection. Wait a minute, then enter the same code again.";
+      return isCodeLockout(err) ? t.tooManyAttempts : t.tooManyRequests;
     }
-    if (err.status === 401) return err.message || "That code is not right. Check it and try again.";
+    if (err.status === 401) return (t.serverText && err.message) || t.wrongCode;
     // The API says its database is not answering (server helper/errorReporter.ts, code database_*).
     if (err.status === 503 && /^database_/.test(String((err.body as { code?: unknown } | undefined)?.code ?? ""))) {
-      return step === "code"
-        ? "ILP's database is not answering right now. Your code is not used up: wait a few minutes and enter it again, or ask for a new one."
-        : "ILP's database is not answering right now. Wait a few minutes and try again.";
+      return step === "code" ? t.dbDownCode : t.dbDownEmail;
     }
-    if (err.status >= 500) return "Something went wrong on our side. Try again in a minute.";
-    return err.message;
+    if (err.status >= 500) return t.serverError;
+    return (t.serverText && err.message) || t.refused;
   }
-  return "Could not reach ILP. Check your connection and try again.";
+  return t.noConnection;
 }
 
 /**
@@ -89,7 +91,7 @@ function describe(err: unknown, step: Step): string {
  * soon) and a 30-second resend cooldown. On success the session token from
  * verify-otp is stored for the role (ilp_<role>_token, see lib/api.ts).
  */
-export default function PortalLogin({ role, onSuccess, title, sub, initialEmail = "", brand, autoSend = false, lead, initialStep = "email" }: PortalLoginProps) {
+export default function PortalLogin({ role, onSuccess, title, sub, initialEmail = "", brand, autoSend = false, lead, initialStep = "email", strings: t = LOGIN_EN, lang }: PortalLoginProps) {
   const api = useRef(createApiClient(role)).current;
   const base = ENDPOINTS[role];
   const startOnCode = initialStep === "code" && /^\S+@\S+\.\S+$/.test(initialEmail.trim());
@@ -133,19 +135,19 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
     setNotice(null);
     setFieldError(null);
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setFieldError("Enter a valid email address.");
+      setFieldError(t.invalidEmail);
       return;
     }
     setBusy(true);
     try {
       await api.post(`${base}/request-otp`, bodyFor(), { on401: "throw" });
-      setNotice(`We sent a 6-digit code to ${email.trim()}. It expires in 10 minutes.`);
+      setNotice(t.sentNotice(email.trim()));
       setStep("code");
       setCode("");
       setLocked(false);
       setCooldown(RESEND_COOLDOWN_S);
     } catch (err) {
-      setError(describe(err, "email"));
+      setError(describe(err, "email", t));
       if (err instanceof ApiError && err.status === 429) setCooldown(RESEND_COOLDOWN_S);
     } finally {
       setBusy(false);
@@ -156,7 +158,7 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
     setError(null);
     setFieldError(null);
     if (!/^\d{6}$/.test(code)) {
-      setFieldError("Enter the 6-digit code from the email.");
+      setFieldError(t.invalidCode);
       return;
     }
     setBusy(true);
@@ -166,7 +168,12 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
         bodyFor({ code }),
         { on401: "throw" },
       );
-      if (!res?.token) throw new ApiError("Sign-in did not complete. Request a new code and try again.", 500);
+      if (!res?.token) {
+        setError(t.incomplete);
+        setCode("");
+        codeRef.current?.focus();
+        return;
+      }
       // Kept per role in localStorage and sent as `Authorization: Bearer` (lib/api.ts).
       setRoleToken(role, res.token, res.expiresAt);
       const clean = email.trim().toLowerCase();
@@ -176,7 +183,7 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
         staffRole: role === "staff" || role === "csm" ? res?.role : undefined,
       });
     } catch (err) {
-      setError(describe(err, "code"));
+      setError(describe(err, "code", t));
       const lockedOut = err instanceof ApiError && isCodeLockout(err);
       if (lockedOut) {
         setLocked(true);
@@ -198,20 +205,20 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
   }
 
   const copy = COPY[role];
-  const primaryLabel = step === "email" ? "Send code" : locked ? "Send a new code" : "Sign in";
+  const primaryLabel = step === "email" ? t.sendCode : locked ? t.sendNewCode : t.signIn;
 
   return (
     <AuthShell
       title={title ?? copy.title}
-      sub={step === "email" ? (sub ?? copy.sub) : `Enter the 6-digit code sent to ${email.trim()}.`}
+      sub={step === "email" ? (sub ?? copy.sub) : t.codeSub(email.trim())}
       notice={notice}
       error={error}
       busy={busy}
-      busyLabel={step === "email" || locked ? "Sending code…" : "Checking code…"}
+      busyLabel={step === "email" || locked ? t.sendingCode : t.checkingCode}
       primaryLabel={primaryLabel}
       onSubmit={onSubmit}
       secondaryVisible={step === "code"}
-      secondaryLabel="Use a different email"
+      secondaryLabel={t.useDifferentEmail}
       onSecondary={() => {
         setStep("email");
         setCode("");
@@ -222,16 +229,19 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
       }}
       brand={brand}
       lead={lead}
+      fix={{ steps: t.fixSteps, label: t.fixLabel }}
+      footer={t.footer(new Date().getFullYear())}
+      lang={lang}
     >
       {step === "email" ? (
         <AuthField
-          label="Email"
+          label={t.emailLabel}
           type="email"
           name="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
+          placeholder={t.emailPlaceholder}
           error={fieldError}
           required
           autoFocus
@@ -239,7 +249,7 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
       ) : (
         <>
           <AuthField
-            label="Sign-in code"
+            label={t.codeLabel}
             type="text"
             name="code"
             inputMode="numeric"
@@ -248,8 +258,8 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
             maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="6-digit code"
-            hint="Check spam if it has not arrived within a minute."
+            placeholder={t.codePlaceholder}
+            hint={t.codeHint}
             error={fieldError}
             disabled={locked}
             inputRef={codeRef}
@@ -264,7 +274,7 @@ export default function PortalLogin({ role, onSuccess, title, sub, initialEmail 
               aria-live="polite"
               className={styles.resend}
             >
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+              {cooldown > 0 ? t.resendIn(cooldown) : t.resend}
             </AuthButton>
           )}
         </>

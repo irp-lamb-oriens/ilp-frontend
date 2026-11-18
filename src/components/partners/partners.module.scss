@@ -148,3 +148,32 @@
   gap: $space-4;
   max-width: 32rem;
 }
+
+// Language switch on the sign-in screen (English / Español), above the form.
+.langSwitch {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: $space-4;
+  padding: 2px;
+  border: 1px solid $color-hairline;
+  border-radius: $radius-pill;
+}
+
+.langBtn {
+  @include focus-ring;
+  min-height: $touch-target;
+  padding: 0 $space-4;
+  border: 0;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: $color-steel;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: $color-accent-soft;
+    color: $color-accent-ink;
+    font-weight: 600;
+  }
+}

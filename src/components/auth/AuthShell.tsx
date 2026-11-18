@@ -28,6 +28,12 @@ interface AuthShellProps {
   brand?: BrandProps;
   /** Content between the title and the form, e.g. a Notice about why the person is here. */
   lead?: ReactNode;
+  /** Steps under a sign-in failure. Default: the English steps below. */
+  fix?: NoticeFix;
+  /** The line under the card. Default: the English copyright line. */
+  footer?: string;
+  /** BCP 47 tag of the text on this screen when it is not the page's language. */
+  lang?: string;
 }
 
 /** Steps shown under any sign-in failure (wrong code, expired code, too many tries, no connection). */
@@ -62,9 +68,12 @@ export default function AuthShell({
   secondaryVisible = false,
   brand,
   lead,
+  fix = SIGN_IN_FIX,
+  footer,
+  lang,
 }: AuthShellProps) {
   return (
-    <main className={styles.auth}>
+    <main className={styles.auth} lang={lang}>
       <div className={styles.authCard}>
         {brand && (
           <div className={styles.brand}>
@@ -94,7 +103,7 @@ export default function AuthShell({
 
           {notice && <Notice tone="success" variant="inline" title={notice} />}
           {error && (
-            <Notice tone="danger" variant="inline" urgent title={error} fix={SIGN_IN_FIX} />
+            <Notice tone="danger" variant="inline" urgent title={error} fix={fix} />
           )}
 
           <AuthButton
@@ -118,10 +127,7 @@ export default function AuthShell({
         </form>
       </div>
       <footer className={styles.footer}>
-        <p>
-          © {new Date().getFullYear()} International Legal Partner. All rights
-          reserved.
-        </p>
+        <p>{footer ?? `© ${new Date().getFullYear()} International Legal Partner. All rights reserved.`}</p>
       </footer>
     </main>
   );
