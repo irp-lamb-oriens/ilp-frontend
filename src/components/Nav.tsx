@@ -26,6 +26,8 @@ function Flag({ code }: { code: string }) {
       height={15}
       className={styles.flag}
       loading="lazy"
+      // 40 px file shown at 20 px: already the right size, so it loads straight from flagcdn.
+      unoptimized
     />
   );
 }

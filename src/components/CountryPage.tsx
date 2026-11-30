@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { pexelsLoader } from "@/lib/pexelsLoader";
 import Nav from "@/components/Nav";
 import ParallaxBand from "@/components/ParallaxBand";
 import GutenbergList, { type GutenbergItem } from "@/components/GutenbergList";
@@ -62,7 +63,7 @@ export default function CountryPage({ country, countryCode, story, variant = "zi
       <main>
         <section className={`${s.hero} ${variant === "pinned" ? s.heroRight : ""}`}>
           <div className={s.heroBg}>
-            <Image src={story.heroImage} alt={story.heroAlt} fill priority sizes="100vw" className={s.heroImg} />
+            <Image loader={pexelsLoader} src={story.heroImage} alt={story.heroAlt} fill priority sizes="100vw" className={s.heroImg} />
           </div>
           <div className={s.heroInner}>
             <Reveal className={s.heroGlass} from={variant === "pinned" ? "right" : "left"}>

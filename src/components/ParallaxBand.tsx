@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import { isPexelsPhoto, pexelsLoader } from "@/lib/pexelsLoader";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { RevealTitle } from "@/components/motion/Motion";
 import { RevealText, Stage } from "@/components/motion/Story";
@@ -47,8 +48,8 @@ export default function ParallaxBand({
   return (
     <section ref={ref} className={`${s.band} ${s[align]}`}>
       <motion.div className={s.bg} style={reduce ? undefined : { y, scale }}>
-        {/* next/image: resized and served as WebP/AVIF, lazy below the fold (SEO, Core Web Vitals). */}
-        <Image src={image} alt={alt} fill sizes="100vw" className={s.img} />
+        {/* next/image: one size per screen width, lazy below the fold (SEO, Core Web Vitals). Pexels photos come straight from Pexels. */}
+        <Image loader={isPexelsPhoto(image) ? pexelsLoader : undefined} src={image} alt={alt} fill sizes="100vw" className={s.img} />
       </motion.div>
       <div className={s.inner}>
         <Stage className={s.glass} enter="visual" amount={0.4}>
