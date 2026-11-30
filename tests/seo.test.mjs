@@ -85,6 +85,16 @@ test("seo: robots.txt blocks portals, /api and /ui but no public page", () => {
   assert.ok(!blocked("/check?country=CR".split("?")[0], rules));
 });
 
+test("seo: robots.txt turns away training and SEO crawlers but no search engine", () => {
+  const [everyone, unwanted] = crawl.robotsData().rules;
+  assert.equal(everyone.userAgent, "*");
+  assert.equal(unwanted.disallow, "/");
+  assert.deepEqual(unwanted.userAgent, crawl.UNWANTED_CRAWLERS);
+  for (const bot of ["Googlebot", "Bingbot", "DuckDuckBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "facebookexternalhit"]) {
+    assert.ok(!crawl.UNWANTED_CRAWLERS.includes(bot), `${bot} must stay allowed`);
+  }
+});
+
 test("seo: portals and utility pages set noindex", () => {
   for (const f of ["app/dashboard/layout.tsx", "app/lawyer/layout.tsx", "app/status/layout.tsx", "app/csm/layout.tsx", "app/ui/page.tsx", "app/alerts/layout.tsx", "app/templates/layout.tsx", "app/join/welcome/layout.tsx"]) {
     assert.match(src(f), /robots: (NOINDEX|\{ index: false)/, f);
