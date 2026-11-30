@@ -1,15 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { REF_CODE_RE, REF_COOKIE, REF_DAYS, refCookieValue } from "@/lib/referralCookie";
+import { PORTAL_PREFIXES, isPortalPath } from "@/lib/csp/portals";
 
 /**
- * Strict, nonce-based Content-Security-Policy for every page (P6).
+ * Content-Security-Policy for every page (P6), in two zones
+ * (lib/csp/portals.ts).
  *
- * A fresh nonce per request goes into the CSP and into the request headers
- * (`x-nonce`, `content-security-policy`). Next.js reads the nonce from the
- * request's CSP header and stamps it on its own inline and framework scripts;
- * the root layout reads `headers()`, which renders every page per request so
- * no prerendered page ships without a nonce. `'strict-dynamic'` lets those
- * trusted scripts load the app's chunks; nothing else can run.
+ * Portals (signed-in surfaces): strict and nonce-based. A fresh nonce per
+ * request goes into the CSP and into the request headers (`x-nonce`,
+ * `content-security-policy`). Next.js reads the nonce from the request's CSP
+ * header and stamps it on its own inline and framework scripts; each portal
+ * layout calls renderPerRequest(), so no portal page is prerendered without
+ * a nonce. `'strict-dynamic'` lets those trusted scripts load the app's
+ * chunks; nothing else can run.
+ *
+ * Public pages: built once at deploy and served as static files, so their
+ * inline bootstrap scripts cannot carry a per-request nonce. Their script
+ * policy is 'self' 'unsafe-inline' (no third-party script origins). Every
+ * other directive is the same as in the portals.
  *
  * CSP_MODE=enforce | report-only. Default: enforce in production builds,
  * report-only in `next dev`. Reports go to the API: POST /api/csp-report
@@ -57,12 +65,18 @@ function cspMode(): "enforce" | "report-only" {
   return isDev ? "report-only" : "enforce";
 }
 
-function buildCsp(nonce: string, frameSelf = false): string {
+/** Scripts: a per-request nonce in the portals, same-origin plus inline on prerendered public pages. */
+function scriptSources(nonce: string | null): string[] {
+  const trusted = nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : ["'unsafe-inline'"];
+  return ["'self'", ...trusted, ...(isDev ? ["'unsafe-eval'"] : [])];
+}
+
+function buildCsp(nonce: string | null, frameSelf = false): string {
   const api = API_ORIGIN ? [API_ORIGIN] : [];
   const report = API_ORIGIN ? `${API_ORIGIN}/api/csp-report` : null;
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
-    ["script-src", ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : [])]],
+    ["script-src", scriptSources(nonce)],
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", "https://images.pexels.com", "https://flagcdn.com", ...api]],
     ["font-src", ["'self'", "data:"]],
@@ -105,10 +119,10 @@ function isIndexableHost(host: string | null): boolean {
   return h === CANONICAL_HOST || h === "localhost" || h === "127.0.0.1";
 }
 
-const HEAT_NEVER = ["/dashboard", "/lawyer", "/status", "/csm", "/partners", "/app", "/ui", "/api"];
+const HEAT_NEVER = [...PORTAL_PREFIXES, "/api"];
 
 export function middleware(request: NextRequest) {
-  const nonce = btoa(crypto.randomUUID());
+  const nonce = isPortalPath(request.nextUrl.pathname) ? btoa(crypto.randomUUID()) : null;
   // BEHAVIOR: a public page opened with ?ilp_heat=1 may be framed by this site
   // only (the staff heat map preview). Portals are never framable.
   const p = request.nextUrl.pathname;
@@ -117,9 +131,11 @@ export function middleware(request: NextRequest) {
   const mode = cspMode();
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  // Next.js takes the nonce for its scripts from this request header (both modes).
-  requestHeaders.set("content-security-policy", csp);
+  if (nonce) {
+    requestHeaders.set("x-nonce", nonce);
+    // Next.js takes the nonce for its scripts from this request header (both modes).
+    requestHeaders.set("content-security-policy", csp);
+  }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(mode === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", csp);

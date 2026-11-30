@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import SmoothScroll from "@/components/SmoothScroll";
 import LeadModal from "@/components/LeadModal";
 import SiteLegal from "@/components/legal/SiteLegal";
@@ -57,15 +56,14 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // P6 CSP: reading the request headers renders every page per request, so
-  // Next.js can put this request's nonce (set by src/middleware.ts) on its
-  // scripts. A prerendered page would ship without one and be blocked.
-  await headers();
+  // P6 CSP: nothing here reads the request, so public pages are built once at
+  // deploy. Portals opt in to per-request rendering (and the nonce) in their
+  // own layouts: lib/csp/portals.ts.
   return (
     <html lang="en">
       <body>

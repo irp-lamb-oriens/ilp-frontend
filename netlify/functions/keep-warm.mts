@@ -1,16 +1,17 @@
 /**
  * Netlify scheduled function: keeps the Next.js server function and the API
- * warm (QA round 1, 2026-11-03). Every page renders per request because of
- * the CSP nonce (src/middleware.ts), and a cold server function took ~7 s
- * to answer the home page. Scheduled functions are free on every Netlify
- * plan; Netlify picks this file up from netlify/functions/ automatically.
+ * warm (QA round 1, 2026-11-03). A cold server function took ~7 s to answer.
+ * Netlify picks this file up from netlify/functions/ automatically.
  *
- * It only reads public pages and the API's public /health. Remove it once
- * the marketing pages are served statically (launch checklist §9.7).
+ * Public pages are static files now (lib/csp/portals.ts) and need no warming.
+ * The portals still render per request, so one portal page is read to keep
+ * that function warm for members and staff, plus the API's public /health.
+ * Each read is an ordinary request to the site and is metered like one, which
+ * is why the list is one path long.
  */
 const SITE = process.env.URL || "https://internationallegalpartner.com";
 const API = process.env.NEXT_PUBLIC_API_URL || "https://ilp-backend-nlbz.onrender.com";
-const PATHS = ["/", "/check", "/costa-rica", "/pricing"];
+const PATHS = ["/status"];
 
 export default async () => {
   const targets = [...PATHS.map((p) => `${SITE}${p}`), `${API.replace(/\/+$/, "")}/health`];
