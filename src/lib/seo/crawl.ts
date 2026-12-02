@@ -3,6 +3,9 @@
  * app/sitemap.ts and tests/seo.test.mjs share one source.
  */
 import { NOINDEX_PUBLIC, PRIVATE_PREFIXES, PUBLIC_ROUTES, SITE_URL, absoluteUrl, type ChangeFrequency } from "./site";
+import { UNWANTED_CRAWLERS } from "../bots/crawlers";
+
+export { UNWANTED_CRAWLERS };
 
 /**
  * Disallow rules. Each private prefix is blocked as the exact path ("$") and
@@ -14,32 +17,6 @@ export function disallowRules(): string[] {
   for (const p of Object.keys(NOINDEX_PUBLIC)) rules.push(p);
   return rules;
 }
-
-/**
- * Crawlers that bring no visitors: model-training collectors and commercial
- * SEO scrapers. Search engines and AI search assistants are not listed.
- */
-export const UNWANTED_CRAWLERS = [
-  "GPTBot",
-  "CCBot",
-  "ClaudeBot",
-  "anthropic-ai",
-  "Bytespider",
-  "Amazonbot",
-  "meta-externalagent",
-  "FacebookBot",
-  "Diffbot",
-  "Omgilibot",
-  "ImagesiftBot",
-  "cohere-ai",
-  "AhrefsBot",
-  "SemrushBot",
-  "MJ12bot",
-  "DotBot",
-  "DataForSeoBot",
-  "BLEXBot",
-  "PetalBot",
-];
 
 export function robotsData() {
   return {

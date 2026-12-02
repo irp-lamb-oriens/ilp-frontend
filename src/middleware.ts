@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { REF_CODE_RE, REF_COOKIE, REF_DAYS, refCookieValue } from "@/lib/referralCookie";
 import { PORTAL_PREFIXES, isPortalPath } from "@/lib/csp/portals";
+import { type BlockReason, QA_TOKEN_HEADER, botAccess, parseTokenHashes } from "@/lib/bots/access";
 
 /**
  * Content-Security-Policy for every page (P6), in two zones
@@ -121,7 +122,28 @@ function isIndexableHost(host: string | null): boolean {
 
 const HEAT_NEVER = [...PORTAL_PREFIXES, "/api"];
 
-export function middleware(request: NextRequest) {
+const QA_TOKEN_HASHES = parseTokenHashes(process.env.QA_BOT_TOKEN_HASHES);
+
+/** Answered before any page is rendered or read; never cached, so a visitor after a bot still gets the page. */
+function refuse(reason: BlockReason): NextResponse {
+  return new NextResponse("Automated access to this page is not allowed.\n", {
+    status: 403,
+    headers: { "Cache-Control": "private, no-store", "X-ILP-Blocked": reason, "X-Robots-Tag": "noindex, nofollow" },
+  });
+}
+
+export async function middleware(request: NextRequest) {
+  // BOTS: lib/bots/access.ts says who may load a page without a browser.
+  const access = await botAccess(
+    {
+      pathname: request.nextUrl.pathname,
+      userAgent: request.headers.get("user-agent") ?? "",
+      token: request.headers.get(QA_TOKEN_HEADER),
+    },
+    QA_TOKEN_HASHES,
+  );
+  if (!access.allowed) return refuse(access.reason);
+
   const nonce = isPortalPath(request.nextUrl.pathname) ? btoa(crypto.randomUUID()) : null;
   // BEHAVIOR: a public page opened with ?ilp_heat=1 may be framed by this site
   // only (the staff heat map preview). Portals are never framable.
@@ -141,6 +163,7 @@ export function middleware(request: NextRequest) {
   response.headers.set(mode === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", csp);
   if (API_ORIGIN) response.headers.set("Reporting-Endpoints", `csp-endpoint="${API_ORIGIN}/api/csp-report"`);
   if (!isIndexableHost(request.headers.get("host"))) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (access.botId) response.headers.set("X-ILP-Bot", access.botId);
   // REFERRALS: a partner link (?ref=<code>) is remembered for 90 days in a
   // first-party cookie; public forms send it so the partner gets the customer.
   const ref = request.nextUrl.searchParams.get("ref")?.trim().toLowerCase();

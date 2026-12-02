@@ -23,6 +23,8 @@ function find(base) {
 }
 
 export async function resolve(specifier, context, next) {
+  // next/server has no "exports" map: Node needs the file name the bundler infers.
+  if (specifier === "next/server") return next("next/server.js", context);
   let base = null;
   if (specifier.startsWith("@/")) base = path.join(SRC, specifier.slice(2));
   else if ((specifier.startsWith("./") || specifier.startsWith("../")) && context.parentURL?.startsWith("file:")) {
