@@ -14,6 +14,7 @@ register("./tsResolve.mjs", import.meta.url);
 const content = await import("../src/components/customerSuccess/content.ts");
 const beats = await import("../src/components/customerSuccess/csmBeats.ts");
 const screens = await import("../src/components/customerSuccess/csmScreens.ts");
+const FROM = new Date(2026, 11, 2, 12);
 const visualData = await import("../src/components/customerSuccess/visualData.ts");
 const fit = await import("../src/components/customerSuccess/csmFit.ts");
 const math = await import("../src/components/motion/storyMath.ts");
@@ -144,7 +145,7 @@ test("csm screens: Today, My book, a playbook email and My KPIs, placeholder dat
   const all = [];
   CSM_SCREENS.forEach((sc, i) => {
     for (const compact of [false, true]) {
-      const t = screenText(csmScreenRoot(sc, compact)).join("\n");
+      const t = screenText(csmScreenRoot(sc, compact, FROM)).join("\n");
       all.push(t);
       for (const w of expect[i]) assert.ok(t.includes(w), `step ${i + 1} (${compact ? "compact" : "wide"}) shows "${w}"`);
       assert.ok(!/[–—]/.test(t), "no dashes");
@@ -175,12 +176,12 @@ test("csm screens: Today, My book, a playbook email and My KPIs, placeholder dat
   for (const m of visualData.MEMBER_ROWS) assert.ok(visualData.VISUAL_COUNTRIES.includes(m.country));
 
   // The health pills add up: 100 minus the points of the reasons shown.
-  const book = screenText(csmScreenRoot(CSM_SCREENS[1], false)).join("\n");
+  const book = screenText(csmScreenRoot(CSM_SCREENS[1], false, FROM)).join("\n");
   const minus = [...book.matchAll(/minus (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0);
   assert.equal(100 - minus, 40, "Linda's reasons add up to her score");
 
   // No text under 12px in the screens: medium pills, no list pills, tile hints or definition lists.
-  const json = JSON.stringify(CSM_SCREENS.map((sc) => sc.body(false)));
+  const json = JSON.stringify(CSM_SCREENS.map((sc) => sc.body(false, FROM)));
   assert.ok(!json.includes('"type":"deflist"'), "no definition lists (11px labels)");
   assert.ok(!json.includes('"type":"list"'), "no list rows (11px pills)");
   assert.ok(!json.includes('"hint"'), "no stat-tile hints (11.5px)");

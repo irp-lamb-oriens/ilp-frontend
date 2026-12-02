@@ -7,6 +7,7 @@ import { EASE_OUT_EXPO, RevealTitle } from "@/components/motion/Motion";
 import { CHECK_CTA, HERO, TRUST } from "@/components/landing/content";
 import HeroLedger from "@/components/landing/HeroLedger";
 import { memberLedger } from "@/components/landing/ledgers";
+import { useDemoDate } from "@/lib/demoDay";
 import { track, useExperiment } from "@/lib/journey";
 import styles from "./HeroCTA.module.scss";
 
@@ -31,7 +32,8 @@ export default function HeroCTA() {
   // measurement id are in the experiment; the rest never swap.
   const headline = useExperiment("hero-headline");
   const title = headline.ready && !headline.isControl ? HERO.titleB : HERO.title;
-  const ledger = useMemo(() => memberLedger(), []);
+  const from = useDemoDate();
+  const ledger = useMemo(() => memberLedger(from), [from]);
 
   useEffect(() => {
     track.step("landing_view");

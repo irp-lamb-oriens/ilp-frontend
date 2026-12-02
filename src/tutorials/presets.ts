@@ -71,19 +71,34 @@ export const FEE = "US$79.99";
 
 const DAY_MS = 86_400_000;
 
-/** "Oct 30", n days from today. */
-export function dateIn(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+/**
+ * `from` is the day the dates count from. Tutorials run in the browser and
+ * leave it out (today). Screens that are in the HTML built at deploy must
+ * pass it (lib/demoDay.ts); .eslintrc.json enforces that.
+ */
+const daysFrom = (from: Date, days: number) => new Date(from.getTime() + days * DAY_MS);
+
+/** "Oct 30", n days from `from`. */
+export function dateIn(days: number, from: Date = new Date()): string {
+  return daysFrom(from, days).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** "Thursday", n days from today. */
-export function weekdayIn(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toLocaleDateString("en-US", { weekday: "long" });
+/** "Thursday", n days from `from`. */
+export function weekdayIn(days: number, from: Date = new Date()): string {
+  return daysFrom(from, days).toLocaleDateString("en-US", { weekday: "long" });
 }
 
-/** "Thu Oct 30", n days from today. */
-export function dayIn(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+/** "Thu Oct 30", n days from `from`. */
+export function dayIn(days: number, from: Date = new Date()): string {
+  return daysFrom(from, days).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+/** "Dec 31": the next usual municipal tax installment (Mar 31, Jun 30, Sep 30, Dec 31) after `from`. */
+export function nextInstallment(from: Date): string {
+  const year = from.getFullYear();
+  const installments = [new Date(year, 2, 31), new Date(year, 5, 30), new Date(year, 8, 30), new Date(year, 11, 31), new Date(year + 1, 2, 31)];
+  const next = installments.find((d) => d.getTime() >= from.getTime()) ?? installments[installments.length - 1];
+  return next.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 // ─── Shells ─────────────────────────────────────────────────────────────────

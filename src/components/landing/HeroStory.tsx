@@ -12,6 +12,7 @@ import { EMPTY_OVERRIDES, type Overrides } from "@/components/tutorial/sceneUtil
 import type { MockNode } from "@/components/tutorial/types";
 import { cx } from "@/components/ui/cx";
 import { HERO_SCREENS, HERO_SCREEN_SIZE, screenRoot, type HeroScreen } from "./heroScreens";
+import { useDemoDate } from "@/lib/demoDay";
 import {
   STEPS_TRACK_VH,
   activeStep,
@@ -244,7 +245,8 @@ function Segment({ progress, index }: { progress: MotionValue<number>; index: nu
  * Compact (phones, reduced motion): a one-column screen as tall as its content.
  */
 function ScreenFrame({ screen, compact = false }: { screen: HeroScreen; compact?: boolean }) {
-  return <MockFrame root={screenRoot(screen, compact)} framed={!!screen.shell && !compact} compact={compact} />;
+  const from = useDemoDate();
+  return <MockFrame root={screenRoot(screen, compact, from)} framed={!!screen.shell && !compact} compact={compact} />;
 }
 
 /**

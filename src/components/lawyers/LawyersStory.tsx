@@ -6,6 +6,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type Variants } from
 import { BeatStory } from "@/components/motion/BeatStory";
 import HeroLedger from "@/components/landing/HeroLedger";
 import { lawyerLedger } from "@/components/landing/ledgers";
+import { useDemoDate } from "@/lib/demoDay";
 import { Eyebrow, RevealText, Stage, StageItem, useStoryLayout } from "@/components/motion/Story";
 import { EASE_OUT_STRONG } from "@/components/ui/loadingTiming";
 import { track } from "@/lib/journey";
@@ -54,7 +55,8 @@ export function LawyersHero() {
   const visibility = useTransform(opacity, (o) => (o > 0 ? "visible" : "hidden"));
   const pinned = layout === "pinned";
   const words = LAWYERS_INTRO.titleKey.split(" ");
-  const ledger = useMemo(() => lawyerLedger(), []);
+  const from = useDemoDate();
+  const ledger = useMemo(() => lawyerLedger(from), [from]);
 
   return (
     <section ref={ref} id="lawyers-hero" className={s.hero} aria-labelledby="lawyers-hero-title">

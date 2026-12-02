@@ -23,7 +23,7 @@ export interface LawyerScreen {
   /** Short description for tests and code readers (the screen is aria-hidden). */
   name: string;
   /** The page content; `compact` is the one-column version for phones. */
-  body: (compact: boolean) => MockNode;
+  body: (compact: boolean, from: Date) => MockNode;
   /** State changes, each applied once the step's timeline (0..1) passes `at`. */
   timeline: { at: number; changes: StateChange[] }[];
 }
@@ -38,7 +38,7 @@ const tag = (label: string, tone: Parameters<typeof pill>[1] = "neutral", id?: s
 
 const apply: LawyerScreen = {
   name: "Application: licence checked with the Colegio, pending then verified, and the reply email",
-  body: (compact) =>
+  body: (compact, from) =>
     stack(
       [
         bar("Partner lawyer application · Costa Rica"),
@@ -51,7 +51,7 @@ const apply: LawyerScreen = {
           card(
             undefined,
             [
-              row([text(`To ${APPLICANT.email}`, "strong"), meta(dateIn(1))], compact ? "start" : "between"),
+              row([text(`To ${APPLICANT.email}`, "strong"), meta(dateIn(1, from))], compact ? "start" : "between"),
               text("We checked your carné with the Colegio. Your licence is verified, and you can now set your hours.", "body"),
             ],
             { id: "mail", tone: "accent" },
@@ -100,7 +100,7 @@ const fact = (term: string, value: string) => row([meta(term), text(value, "stro
 
 const brief: LawyerScreen = {
   name: "Pre-call brief: the member's question, profile facts and a date, for a 20-minute call",
-  body: () =>
+  body: (_compact, from) =>
     stack(
       [
         bar(`Pre-call brief for ${M.hiroshi}`),
@@ -109,14 +109,14 @@ const brief: LawyerScreen = {
           stack([text("Their question", "label"), text("Can I sell the house before the S.A. books are fixed?", "body", "question")], 1),
           stack(
             [
-              fact("Residency", `Pensionado, renews ${dateIn(74)}`),
+              fact("Residency", `Pensionado, renews ${dateIn(74, from)}`),
               fact("Property", "House in Nosara, held by an S.A."),
               fact("Company", "S.A., not trading"),
             ],
             1,
             "facts",
           ),
-          row([text("Corporate tax return (D-101)", "body"), meta(`Due ${dateIn(6)}`), tag("May require review", "warning")], "between", 2, "due"),
+          row([text("Corporate tax return (D-101)", "body"), meta(`Due ${dateIn(6, from)}`), tag("May require review", "warning")], "between", 2, "due"),
           progress("Profile completeness", 0.82, "82%", "success"),
         ]),
       ],
@@ -133,7 +133,7 @@ const SUMMARY = "You can sell once the S.A. books are updated. Send the books an
 
 const after: LawyerScreen = {
   name: "After the call: the suggested summary and next steps confirmed, then ILP's follow-up and a quote",
-  body: (compact) =>
+  body: (compact, from) =>
     stack(
       [
         row([text("Summary for the member", "strong"), row([tag("Suggested: check it", "warning", "sugg"), btn("Confirm", "primary", "confirm", "sm")], "end", 2)], compact ? "start" : "between"),
@@ -142,8 +142,8 @@ const after: LawyerScreen = {
           stack(
             [
               text("Next steps", "label"),
-              text(`${M.hiroshi}: send the S.A. minute books by ${dateIn(7)}`, "body"),
-              text(`You: review the books and list what is missing by ${dateIn(14)}`, "body"),
+              text(`${M.hiroshi}: send the S.A. minute books by ${dateIn(7, from)}`, "body"),
+              text(`You: review the books and list what is missing by ${dateIn(14, from)}`, "body"),
             ],
             1,
           ),
@@ -171,8 +171,8 @@ const after: LawyerScreen = {
 export const LAWYER_SCREENS: LawyerScreen[] = [apply, hours, brief, after];
 
 /** The mock tree to draw (the same page in both layouts; `compact` lets rows wrap from the start). */
-export function lawyerScreenRoot(screen: LawyerScreen, compact: boolean): MockNode {
-  return screen.body(compact);
+export function lawyerScreenRoot(screen: LawyerScreen, compact: boolean, from: Date): MockNode {
+  return screen.body(compact, from);
 }
 
 /** How many timeline states have applied at timeline point t (0..1). */

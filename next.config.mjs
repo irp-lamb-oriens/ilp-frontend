@@ -38,6 +38,9 @@ const nextConfig = {
   // Pages already render per request (CSP nonce), so there is nothing to
   // stream ahead of.
   htmlLimitedBots: /.*/,
+  // The day of this build, the same in the built HTML and in the browser
+  // bundle: demo screens count their dates from it (src/lib/demoDay.ts).
+  env: { NEXT_PUBLIC_BUILD_DAY: new Date().toISOString().slice(0, 10) },
   sassOptions: {
     includePaths: ["./src/styles"],
   },

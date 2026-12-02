@@ -6,6 +6,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type Variants } from
 import { BeatStory } from "@/components/motion/BeatStory";
 import HeroLedger from "@/components/landing/HeroLedger";
 import { csmLedger } from "@/components/landing/ledgers";
+import { useDemoDate } from "@/lib/demoDay";
 import { Eyebrow, RevealText, Stage, StageItem, useStoryLayout } from "@/components/motion/Story";
 import { EASE_OUT_STRONG } from "@/components/ui/loadingTiming";
 import { track } from "@/lib/journey";
@@ -58,7 +59,8 @@ export function CsmHero() {
   const visibility = useTransform(opacity, (o) => (o > 0 ? "visible" : "hidden"));
   const pinned = layout === "pinned";
   const words = CSM_INTRO.titleKey.split(" ");
-  const ledger = useMemo(() => csmLedger(), []);
+  const from = useDemoDate();
+  const ledger = useMemo(() => csmLedger(from), [from]);
 
   return (
     <section ref={ref} id="csm-hero" className={s.hero} aria-labelledby="csm-hero-title">

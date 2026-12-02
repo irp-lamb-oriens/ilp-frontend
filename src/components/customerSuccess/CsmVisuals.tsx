@@ -9,6 +9,7 @@ import { easeEnter, revealAt, type Window } from "@/components/motion/storyMath"
 import type { StoryLayout } from "@/components/motion/Story";
 import { cx } from "@/components/ui/cx";
 import { CSM_SCREENS, csmScreenRoot, screenOverrides, screenStateAt } from "./csmScreens";
+import { useDemoDate } from "@/lib/demoDay";
 import { GAP_ROWS, GAP_TAG, GAP_TOTAL_LABEL, LOOP_CARD, MEMBER_ROWS, VISUAL_COUNTRIES } from "./visualData";
 import { CSM_SCREEN_SIZES, CSM_WHY_SIZES } from "./csmFit";
 import ls from "@/components/lawyers/LawyersStory.module.scss";
@@ -186,7 +187,8 @@ export function CsmStepScreen({ index, t, layout }: { index: number; t: MotionVa
     const next = screenStateAt(screen, v);
     setN((prev) => (prev === next ? prev : next));
   });
-  const root = csmScreenRoot(screen, compact);
+  const from = useDemoDate();
+  const root = csmScreenRoot(screen, compact, from);
   const overrides = screenOverrides(screen, n);
   if (compact) return <MockFrame root={root} framed={false} compact overrides={overrides} />;
   return (

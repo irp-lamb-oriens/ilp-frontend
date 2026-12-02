@@ -1,3 +1,30 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "overrides": [
+    {
+      "files": [
+        "src/components/landing/ledgers.ts",
+        "src/components/landing/heroScreens.ts",
+        "src/components/lawyers/lawyerScreens.ts",
+        "src/components/customerSuccess/csmScreens.ts"
+      ],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "NewExpression[callee.name='Date'][arguments.length=0]",
+            "message": "This screen is in the HTML built at deploy. Count dates from the `from` parameter (src/lib/demoDay.ts), not from the clock."
+          },
+          {
+            "selector": "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+            "message": "This screen is in the HTML built at deploy. Count dates from the `from` parameter (src/lib/demoDay.ts), not from the clock."
+          },
+          {
+            "selector": "CallExpression[callee.name=/^(dateIn|dayIn|weekdayIn)$/][arguments.length<2]",
+            "message": "Pass `from` as the second argument: without it the date counts from the clock, and the built HTML and the browser disagree (React #418)."
+          }
+        ]
+      }
+    }
+  ]
 }

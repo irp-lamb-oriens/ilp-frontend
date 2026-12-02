@@ -14,6 +14,7 @@ register("./tsResolve.mjs", import.meta.url);
 const content = await import("../src/components/lawyers/content.ts");
 const beats = await import("../src/components/lawyers/lawyersBeats.ts");
 const screens = await import("../src/components/lawyers/lawyerScreens.ts");
+const FROM = new Date(2026, 11, 2, 12);
 const visualData = await import("../src/components/lawyers/visualData.ts");
 const math = await import("../src/components/motion/storyMath.ts");
 const { screenText } = await import("../src/components/landing/heroScreens.ts");
@@ -153,7 +154,7 @@ test("lawyers screens: one realistic screen per step, placeholder data only", ()
   const all = [];
   LAWYER_SCREENS.forEach((sc, i) => {
     for (const compact of [false, true]) {
-      const t = screenText(lawyerScreenRoot(sc, compact)).join("\n");
+      const t = screenText(lawyerScreenRoot(sc, compact, FROM)).join("\n");
       all.push(t);
       for (const w of expect[i]) assert.ok(t.includes(w), `step ${i + 1} (${compact ? "compact" : "wide"}) shows "${w}"`);
       assert.ok(!/[–—]/.test(t), "no dashes");
@@ -258,7 +259,7 @@ test("lawyers pictures: the CSS boxes repeat the sizing config", () => {
     "the reserve is the stage chrome plus a two-line caption",
   );
   // No text under 12px in the pictures: medium pills, no definition lists, no 0.6875rem labels.
-  const json = JSON.stringify(screens.LAWYER_SCREENS.map((sc) => sc.body(false)));
+  const json = JSON.stringify(screens.LAWYER_SCREENS.map((sc) => sc.body(false, FROM)));
   assert.ok(!json.includes('"type":"deflist"'), "no definition lists (11px labels)");
   for (const m of json.matchAll(/"type":"pill"[^}]*"size":"(\w+)"/g)) assert.equal(m[1], "md", "pills at the medium size");
   assert.ok(!/0\.6875rem/.test(story), "no 11px labels in the why pictures");

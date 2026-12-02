@@ -24,7 +24,7 @@ export interface CsmScreen {
   /** Short description for tests and code readers (the screen is aria-hidden). */
   name: string;
   /** The page content; `compact` lets rows wrap from the start (phones). */
-  body: (compact: boolean) => MockNode;
+  body: (compact: boolean, from: Date) => MockNode;
   /** State changes, each applied once the step's timeline (0..1) passes `at`. */
   timeline: { at: number; changes: StateChange[] }[];
 }
@@ -47,10 +47,10 @@ const figure = (id: string, label: string, value: string, under: string, extra?:
 
 const today: CsmScreen = {
   name: "Today: late tasks and tasks due today on top, a late payment task closed with its outcome",
-  body: (compact) =>
+  body: (compact, from) =>
     stack(
       [
-        bar("CSM portal · Today", meta(dateIn(0))),
+        bar("CSM portal · Today", meta(dateIn(0, from))),
         grid("1-1-1", [
           { type: "statTile", label: "Late tasks", value: "2", id: "c_late" },
           { type: "statTile", label: "Due today", value: "3" },
@@ -62,7 +62,7 @@ const today: CsmScreen = {
               hidden(text("Closed: Payment failed: contact member. Called Linda; her card expired and she updates it today.", "body", "closed")),
               task("q1", "Payment failed: contact member", `${M.linda} · At risk · 40`, tag("Late 1 day", "danger"), compact),
               task("q2", "Welcome call and profile review", `${M.imani} · Watch · 71`, tag("Today 4:00 pm", "warning"), compact),
-              task("q3", "Send the lawyer's next steps", `${M.priya} · Healthy · 92`, tag(`Due ${dateIn(1)}`), compact),
+              task("q3", "Send the lawyer's next steps", `${M.priya} · Healthy · 92`, tag(`Due ${dateIn(1, from)}`), compact),
             ],
             2,
           ),
@@ -171,8 +171,8 @@ const kpis: CsmScreen = {
 export const CSM_SCREENS: CsmScreen[] = [today, book, playbook, kpis];
 
 /** The mock tree to draw. */
-export function csmScreenRoot(screen: CsmScreen, compact: boolean): MockNode {
-  return screen.body(compact);
+export function csmScreenRoot(screen: CsmScreen, compact: boolean, from: Date): MockNode {
+  return screen.body(compact, from);
 }
 
 /** How many timeline states have applied at timeline point t (0..1). */

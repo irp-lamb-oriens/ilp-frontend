@@ -8,6 +8,7 @@ import { easeEnter, revealAt, type Window } from "@/components/motion/storyMath"
 import type { StoryLayout } from "@/components/motion/Story";
 import { cx } from "@/components/ui/cx";
 import { LAWYER_SCREENS, lawyerScreenRoot, screenOverrides, screenStateAt } from "./lawyerScreens";
+import { useDemoDate } from "@/lib/demoDay";
 import { HOURS_ROWS, MEMBER_CARD, MEMBER_QUESTIONS, VISUAL_COUNTRIES, minutesLabel } from "./visualData";
 import { SCREEN_SIZES, WHY_SIZES, type Size } from "./visualFit";
 import s from "./LawyersStory.module.scss";
@@ -228,7 +229,8 @@ export function StepScreen({ index, t, layout }: { index: number; t: MotionValue
     const next = screenStateAt(screen, v);
     setN((prev) => (prev === next ? prev : next));
   });
-  const root = lawyerScreenRoot(screen, compact);
+  const from = useDemoDate();
+  const root = lawyerScreenRoot(screen, compact, from);
   const overrides = screenOverrides(screen, n);
   if (compact) return <MockFrame root={root} framed={false} compact overrides={overrides} />;
   return (

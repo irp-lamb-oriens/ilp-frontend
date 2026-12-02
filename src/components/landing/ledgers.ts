@@ -7,19 +7,13 @@
  *   member (/)                 : which dates may apply to me, and what is next
  *   lawyer (/attorneys)        : who am I speaking to next
  *   CSM    (/customer-success) : what needs me today
+ *
+ * `from` is the day the dates count from (lib/demoDay.ts).
  */
-import { LAWYERS, MEMBERS, dateIn } from "@/tutorials/presets";
+import { LAWYERS, MEMBERS, dateIn, nextInstallment } from "@/tutorials/presets";
 import type { LedgerData } from "./HeroLedger";
 
-/** Next usual municipal tax installment (Mar 31, Jun 30, Sep 30, Dec 31), as in heroScreens.ts. */
-function nextInstallment(now = new Date()): string {
-  const y = now.getFullYear();
-  const dates = [new Date(y, 2, 31), new Date(y, 5, 30), new Date(y, 8, 30), new Date(y, 11, 31), new Date(y + 1, 2, 31)];
-  const next = dates.find((d) => d.getTime() >= now.getTime()) ?? dates[dates.length - 1];
-  return next.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-export function memberLedger(): LedgerData {
+export function memberLedger(from: Date): LedgerData {
   return {
     label: "Your dates",
     context: "Costa Rica",
@@ -27,27 +21,27 @@ export function memberLedger(): LedgerData {
     todayAt: 1,
     rows: [
       {
-        when: dateIn(-5),
+        when: dateIn(-5, from),
         title: "Call about the S.A. books",
         meta: `${LAWYERS.andrea} · 20 min`,
         status: { label: "Next steps sent", tone: "success" },
         state: "past",
       },
       {
-        when: dateIn(6),
+        when: dateIn(6, from),
         title: "Corporate tax return (D-101)",
         meta: "Your S.A.",
         status: { label: "May require review", tone: "warning" },
         state: "next",
       },
       {
-        when: nextInstallment(),
+        when: nextInstallment(from),
         title: "Municipal property tax",
         meta: "Your house in Nosara",
         status: { label: "May require review", tone: "warning" },
       },
       {
-        when: dateIn(74),
+        when: dateIn(74, from),
         title: "Residency card renewal",
         meta: "Pensionado",
         status: { label: "Ask your lawyer" },
@@ -58,7 +52,7 @@ export function memberLedger(): LedgerData {
   };
 }
 
-export function lawyerLedger(): LedgerData {
+export function lawyerLedger(from: Date): LedgerData {
   return {
     label: "Today",
     context: "2 calls · 20 min each",
@@ -79,13 +73,13 @@ export function lawyerLedger(): LedgerData {
         status: { label: "Brief ready", tone: "accent" },
       },
       {
-        when: dateIn(1),
+        when: dateIn(1, from),
         title: MEMBERS.joseLuis,
         meta: "Company · 10:00 am",
         status: { label: "Booked" },
       },
       {
-        when: dateIn(2),
+        when: dateIn(2, from),
         title: MEMBERS.winona,
         meta: "Vehicle · 2:30 pm",
         status: { label: "Booked" },
@@ -96,7 +90,7 @@ export function lawyerLedger(): LedgerData {
   };
 }
 
-export function csmLedger(): LedgerData {
+export function csmLedger(from: Date): LedgerData {
   return {
     label: "Your tasks",
     context: "Late ones first",
@@ -104,7 +98,7 @@ export function csmLedger(): LedgerData {
     todayAt: 1,
     rows: [
       {
-        when: dateIn(-1),
+        when: dateIn(-1, from),
         title: "Payment failed: contact member",
         meta: `${MEMBERS.linda} · At risk · 40`,
         status: { label: "Late 1 day", tone: "danger" },
@@ -117,10 +111,10 @@ export function csmLedger(): LedgerData {
         state: "next",
       },
       {
-        when: dateIn(1),
+        when: dateIn(1, from),
         title: "Send the lawyer's next steps",
         meta: `${MEMBERS.priya} · Healthy · 92`,
-        status: { label: `Due ${dateIn(1)}` },
+        status: { label: `Due ${dateIn(1, from)}` },
       },
     ],
     note: "Each task names the member, the job and when it is due.",

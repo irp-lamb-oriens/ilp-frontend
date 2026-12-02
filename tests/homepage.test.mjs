@@ -10,6 +10,7 @@ register("./tsResolve.mjs", import.meta.url);
 const content = await import("../src/components/landing/content.ts");
 const { HERO, PROBLEM, WHAT, TUTORIAL_BANDS } = content;
 const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const FROM = new Date(2026, 11, 2, 12);
 
 test("homepage hero: the problem phrases join back into the full sentence", () => {
   assert.equal(PROBLEM.phrases.join(" "), HERO.why);
@@ -41,7 +42,7 @@ test("homepage: hero sections come first and in order, the steps own #how-it-wor
 test("homepage steps: each step has an example screen with its placeholder content", async () => {
   const { HERO_SCREENS, screenRoot, screenText } = await import("../src/components/landing/heroScreens.ts");
   assert.equal(HERO_SCREENS.length, HERO.how.length, "one screen per step");
-  const textOf = (i, compact) => screenText(screenRoot(HERO_SCREENS[i], compact)).join("\n");
+  const textOf = (i, compact) => screenText(screenRoot(HERO_SCREENS[i], compact, FROM)).join("\n");
   const expect = [
     ["Do you own property in Costa Rica?", "may require review", "Annual corporation tax may require review"],
     ["US$79.99", "US$100", "20-minute", "quoted separately", "Join ILP"],
