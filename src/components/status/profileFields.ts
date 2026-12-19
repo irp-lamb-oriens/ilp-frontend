@@ -1,4 +1,4 @@
-import { PROFILE_DETAIL_FIELDS, PROFILE_FIELDS, PROFILE_SECTIONS, type ProfileSection } from "@/lib/contracts";
+import { PROFILE_DETAIL_FIELDS, PROFILE_FIELDS, PROFILE_SECTIONS, profileFieldApplies, type ProfileSection } from "@/lib/contracts";
 import { COUNTRY_ZONE_OPTIONS } from "@/lib/timeZones";
 
 const NORTH_AMERICA_ZONES = [
@@ -166,9 +166,9 @@ export function sectionFields(section: ProfileSection): string[] {
   return [...PROFILE_FIELDS[section], ...PROFILE_DETAIL_FIELDS[section]];
 }
 
-/** Only the fields that count toward profile completion. */
-export function countedFields(section: ProfileSection): string[] {
-  return PROFILE_FIELDS[section];
+/** The fields that count toward profile completion for this member: a follow-up to a "no" does not. */
+export function countedFields(section: ProfileSection, profile: Record<string, unknown>): string[] {
+  return PROFILE_FIELDS[section].filter((k) => profileFieldApplies(k, profile));
 }
 
 export { PROFILE_SECTIONS };
@@ -195,4 +195,24 @@ export function fromInput(s: string, kind: FieldKind): string | number | boolean
     return Number.isFinite(n) ? n : null;
   }
   return t;
+}
+
+const kindOf = (key: string): FieldKind => FIELD_META[key]?.kind ?? "text";
+
+/** The section's inputs as the values they would be stored as. */
+function storedValues(section: ProfileSection, inputs: Record<string, string>): Record<string, unknown> {
+  return Object.fromEntries(sectionFields(section).map((k) => [k, fromInput(inputs[k] ?? "", kindOf(k))]));
+}
+
+/** The fields the form shows for these inputs: a follow-up is left out while its question says "no". */
+export function shownFields(section: ProfileSection, inputs: Record<string, string>): string[] {
+  const answers = storedValues(section, inputs);
+  return sectionFields(section).filter((k) => profileFieldApplies(k, answers));
+}
+
+/** What saving the section sends: each editable field, with null for a follow-up that does not apply. */
+export function sectionPayload(section: ProfileSection, inputs: Record<string, string>): Record<string, unknown> {
+  const answers = storedValues(section, inputs);
+  const editable = sectionFields(section).filter((k) => FIELD_META[k] && !FIELD_META[k].readOnly);
+  return Object.fromEntries(editable.map((k) => [k, profileFieldApplies(k, answers) ? answers[k] : null]));
 }

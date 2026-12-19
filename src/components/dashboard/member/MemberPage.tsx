@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { staffApi } from "@/lib/api";
-import { PROFILE_FIELDS, PROFILE_SECTIONS, type Handoff, type ProfileSection } from "@/lib/contracts";
+import { PROFILE_FIELDS, PROFILE_SECTIONS, profileFieldApplies, type Handoff, type ProfileSection } from "@/lib/contracts";
 import { ButtonLink, Drawer, FilterBar, ListFooter, ProgressBar, SkeletonRegion, SkeletonTimeline, Stagger, StaggerItem, StatusPill, Timeline, useSkeleton, type TimelineItem } from "@/components/ui";
 import { apiListSource } from "@/lib/listSource";
 import { LIST_SCHEMAS, TIMELINE_KIND_OPTIONS } from "@/lib/listSchemas";
@@ -234,7 +234,7 @@ export default function MemberPage({ clientId, portal = "staff" }: { clientId: s
               ))}
             </ul>
             <dl className={s.facts}>
-              {PROFILE_SECTIONS.flatMap((sec) => PROFILE_FIELDS[sec]).map((f) => (
+              {PROFILE_SECTIONS.flatMap((sec) => PROFILE_FIELDS[sec]).filter((f) => profileFieldApplies(f, profile)).map((f) => (
                 <div key={f} className={f === "email" ? s.factWide : undefined}>
                   <dt>{FIELD_LABEL[f] ?? f}</dt>
                   <dd className={show(profile[f]) === "Missing" ? s.missing : undefined}>{show(profile[f])}</dd>

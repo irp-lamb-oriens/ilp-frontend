@@ -14,9 +14,10 @@ import {
   FIELD_META,
   PROFILE_SECTIONS,
   SECTION_COPY,
-  fromInput,
   isFilled,
   sectionFields,
+  sectionPayload,
+  shownFields,
   countedFields,
   toInput,
 } from "./profileFields";
@@ -87,7 +88,7 @@ function SectionForm({ section }: { section: ProfileSection }) {
 
   const dirty = keys.some((k) => values[k] !== toInput(home.profile[k], FIELD_META[k]?.kind ?? "text"));
   // The count matches the completion bar: detail fields (T3) are shown but not counted.
-  const counted = countedFields(section);
+  const counted = countedFields(section, home.profile);
   const filled = counted.filter((k) => isFilled(home.profile[k])).length;
   const copy = SECTION_COPY[section];
   // A change waiting in the outbox is safe on this device: leaving loses nothing.
@@ -98,13 +99,7 @@ function SectionForm({ section }: { section: ProfileSection }) {
     setBusy(true);
     setMsg(null);
     try {
-      const payload: Record<string, unknown> = {};
-      for (const k of keys) {
-        const meta = FIELD_META[k];
-        if (!meta || meta.readOnly) continue;
-        payload[k] = fromInput(values[k] ?? "", meta.kind);
-      }
-      const out = await memberApi.saveProfile(payload);
+      const out = await memberApi.saveProfile(sectionPayload(section, values));
       if (out.queued) {
         setWaitingToSend(true);
         setMsg({ ok: true, text: "Saved on this device. We could not reach the server, so we will send it as soon as the connection is back." });
@@ -132,7 +127,7 @@ function SectionForm({ section }: { section: ProfileSection }) {
       </div>
       <p className={s.why}>{copy.why}</p>
       <div className={s.fields}>
-        {keys.map((k) => {
+        {shownFields(section, values).map((k) => {
           const meta = FIELD_META[k] ?? { label: k, kind: "text" as const };
           const id = `pf-${k}`;
           const v = values[k] ?? "";
